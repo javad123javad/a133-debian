@@ -1,0 +1,12 @@
+[Unit]
+Description=SSH keys and file system size on the first boot
+After=systemd-remount-fs.service local-fs.target
+Before=ssh.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/first-boot
+
+[Install]
+WantedBy=multi-user.target

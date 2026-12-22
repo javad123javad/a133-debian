@@ -1,0 +1,8 @@
+#!/bin/sh
+# Once: own SSH keys, and grow the root file system to the whole card
+ssh-keygen -A
+root=$(findmnt -no SOURCE /)
+case $root in
+/dev/mmcblk[0-9]p2) growpart "${root%p2}" 2 || true; resize2fs "$root";;
+esac
+systemctl disable first-boot.service

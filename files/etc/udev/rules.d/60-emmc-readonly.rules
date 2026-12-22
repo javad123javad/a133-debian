@@ -1,0 +1,2 @@
+# The eMMC holds Android: make it read-only so nothing here can change it by accident
+ACTION=="add", SUBSYSTEM=="block", KERNEL=="mmcblk*", ATTRS{type}=="MMC", RUN+="/usr/sbin/blockdev --setro /dev/%k"

@@ -1,0 +1,17 @@
+#!/bin/sh
+# USB-C port as a network card and serial port for a PC. The port also needs this for host mode:
+# the USB controller only powers a hub or keyboard after a gadget is set up.
+set -e
+G=/sys/kernel/config/usb_gadget/tablet
+mountpoint -q /sys/kernel/config || mount -t configfs configfs /sys/kernel/config
+[ -d $G ] && exit 0
+# stable addresses made from this system's machine id
+id=$(sha256sum /etc/machine-id | cut -c1-8 | sed 's/../&:/g; s/:$//')
+mkdir -p $G/strings/0x409 $G/configs/c.1/strings/0x409 $G/functions/ncm.usb0 $G/functions/acm.usb0
+echo 0x1d6b > $G/idVendor; echo 0x0104 > $G/idProduct
+echo Linux > $G/strings/0x409/manufacturer; echo "A133 tablet" > $G/strings/0x409/product
+echo "$id" | tr -d : > $G/strings/0x409/serialnumber
+echo "network + serial" > $G/configs/c.1/strings/0x409/configuration
+echo "02:01:$id" > $G/functions/ncm.usb0/dev_addr; echo "02:02:$id" > $G/functions/ncm.usb0/host_addr
+ln -s $G/functions/ncm.usb0 $G/functions/acm.usb0 $G/configs/c.1/
+ls /sys/class/udc | head -n1 > $G/UDC

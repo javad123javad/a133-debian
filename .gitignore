@@ -1,0 +1,6 @@
+base.tar
+sdcard.img
+work/
+*.log
+files.ssh_pub
+keyring/

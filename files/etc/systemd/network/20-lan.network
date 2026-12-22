@@ -1,0 +1,8 @@
+[Match]
+Name=en* eth*
+
+[Link]
+RequiredForOnline=no
+
+[Network]
+DHCP=yes
