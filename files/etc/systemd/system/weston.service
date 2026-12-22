@@ -1,0 +1,25 @@
+[Unit]
+Description=Weston desktop on the tablet's screen
+After=systemd-user-sessions.service systemd-logind.service dev-dri-renderD128.device
+Wants=dev-dri-renderD128.device
+Conflicts=getty@tty7.service
+ConditionPathExists=/usr/bin/weston
+
+[Service]
+User=user
+PAMName=login
+WorkingDirectory=~
+TTYPath=/dev/tty7
+TTYReset=yes
+TTYVHangup=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user
+EnvironmentFile=-/etc/environment.d/50-a133-gpu.conf
+ExecStart=/usr/bin/weston --backend=drm --renderer=gl --socket=wayland-1
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

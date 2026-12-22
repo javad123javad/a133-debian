@@ -17,15 +17,19 @@ rm -f "$R"/etc/apt/sources.list "$R"/etc/apt/sources.list.d/0000* "$R"/etc/ssh/s
 echo 'en_US.UTF-8 UTF-8' > "$R/etc/locale.gen"; echo LANG=en_US.UTF-8 > "$R/etc/default/locale"
 make -s -C $K ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$R/usr" INSTALL_MOD_STRIP=1 modules_install
 rm -f "$R"/usr/lib/modules/*/build
+./add_gpu_module.sh "$R/usr"
 mkdir -p "$R/usr/lib/firmware/silead"; cp ../adb_dump/firmware/gsl3676-memopad-t4.fw "$R/usr/lib/firmware/silead/"
 mount --bind /proc "$R/proc" 2>/dev/null || mount -t proc proc "$R/proc"
 mount -t tmpfs -o mode=755 tmpfs "$R/dev"; touch "$R/dev/null"; mount --bind /dev/null "$R/dev/null"
+./make_gpu_deb.sh >/dev/null; cp a133-gpu.deb "$R/root/"
 chroot "$R" /bin/bash -e <<'IN'
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C
 useradd -m -s /bin/bash -G sudo,adm,systemd-journal,video,render,input,audio,dialout user
 install -d -m700 -o user -g user /home/user/.ssh
 locale-gen >/dev/null
 systemctl enable ssh systemd-networkd systemd-resolved systemd-timesyncd usb-gadget first-boot serial-getty@ttyS0
+dpkg -i --force-confnew /root/a133-gpu.deb >/dev/null; rm /root/a133-gpu.deb
+systemctl enable weston
 systemctl mask systemd-networkd-wait-online.service systemd-firstboot.service
 visudo -c -q
 IN

@@ -1,0 +1,3 @@
+# GPU sync device of pvrsrvkm: same access as the GPU render node
+KERNEL=="pvr_sync", GROUP="render", MODE="0660"
+SUBSYSTEM=="drm", KERNEL=="renderD*", TAG+="systemd"

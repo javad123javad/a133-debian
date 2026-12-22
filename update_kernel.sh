@@ -7,6 +7,7 @@ K=../linux-mainline; SSH=../vendor_boot/tssh; REL=$(cat $K/include/config/kernel
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 make -s -C $K ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$T" INSTALL_MOD_STRIP=1 modules_install
 rm -f "$T/lib/modules/$REL/build"
+./add_gpu_module.sh "$T"
 tar -C "$T/lib/modules" --owner=0 --group=0 -cf - "$REL" | $SSH "sudo rm -rf /usr/lib/modules.new; sudo mkdir /usr/lib/modules.new && sudo tar -C /usr/lib/modules.new -xf - && sync"
 $SSH "sudo tee /boot/Image.new >/dev/null" < $K/arch/arm64/boot/Image
 $SSH "sudo tee /boot/a133.dtb.new >/dev/null" < $K/arch/arm64/boot/dts/allwinner/sun50i-a133-memopad-t4.dtb

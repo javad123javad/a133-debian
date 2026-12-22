@@ -4,3 +4,6 @@ work/
 *.log
 files.ssh_pub
 keyring/
+sysroot/
+*.deb
+work-deb/

@@ -1,0 +1,4 @@
+Explanation: the A133 GPU needs a Mesa that pairs the display with the PowerVR through Zink (25.0 cannot)
+Package: src:mesa
+Pin: release n=trixie-backports
+Pin-Priority: 600
