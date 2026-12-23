@@ -32,7 +32,6 @@ systemctl enable ssh systemd-networkd systemd-resolved systemd-timesyncd usb-gad
 dpkg -i --force-confnew /root/a133-gpu.deb >/dev/null; rm /root/a133-gpu.deb
 update-alternatives --set regulatory.db /lib/firmware/regulatory.db-upstream >/dev/null # our kernel doesn't know Debian's key
 glib-compile-schemas /usr/share/glib-2.0/schemas
-systemctl mask urfkill # flight mode service: crashes on this board, and there is no radio driver yet
 systemctl enable lomiri; systemctl disable weston 2>/dev/null # Weston: only if Lomiri fails
 systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target # not tested on this board
 systemctl mask systemd-networkd-wait-online.service systemd-firstboot.service
