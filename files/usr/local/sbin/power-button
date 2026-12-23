@@ -1,0 +1,37 @@
+#!/usr/bin/python3 -I
+"""Power button for Debian: a short press switches the screen (and touch) off or on, holding it opens the power menu.
+In Ubuntu Touch its system compositor does this; here Lomiri runs alone and would open the menu on every press."""
+import fcntl, glob, os, pwd, select, struct, subprocess, time
+HOLD = 1.5
+def named(name):                                       # /sys/class/input/inputN of a device
+    for p in glob.glob('/sys/class/input/input*/name'):
+        if open(p).read().strip() == name: return os.path.dirname(p)
+def write(p, v):
+    try: open(p, 'w').write(v)
+    except OSError as e: print(p, e, flush=True)
+def screen(on):
+    for b in glob.glob('/sys/class/backlight/*/bl_power'): write(b, '0' if on else '4')
+    t = named('silead_ts')
+    if t: write(t + '/inhibited', '0' if on else '1')
+    print('screen', 'on' if on else 'off', flush=True)
+def menu():
+    u = pwd.getpwnam('user')
+    subprocess.Popen(['/usr/bin/setpriv', f'--reuid={u.pw_uid}', f'--regid={u.pw_gid}', '--init-groups', '/usr/bin/gdbus', 'call', '--session', '--timeout', '5',
+        '--dest', 'com.lomiri.Shell', '--object-path', '/com/lomiri/Shell/Session', '--method', 'com.lomiri.Shell.Session.RequestShutdown'],
+        env={'DBUS_SESSION_BUS_ADDRESS': f'unix:path=/run/user/{u.pw_uid}/bus'}, stdout=subprocess.DEVNULL)
+while not named('axp20x-pek'): time.sleep(1)
+ev = os.path.basename(glob.glob(named('axp20x-pek') + '/event*')[0])
+fd = os.open('/dev/input/' + ev, os.O_RDONLY); fcntl.ioctl(fd, 0x40044590, 1)     # EVIOCGRAB: only for us
+on = True; down = None; screen(True)
+while True:
+    left = None if down is None else max(0, HOLD - (time.monotonic() - down))
+    if not select.select([fd], [], [], left)[0]:       # held long enough
+        down = None
+        if not on: on = True; screen(True)
+        menu(); continue
+    d = os.read(fd, 24 * 64)
+    for i in range(0, len(d), 24):
+        t, c, v = struct.unpack('<16xHHi', d[i:i + 24])
+        if t != 1 or c != 116: continue
+        if v == 1: down = time.monotonic()
+        elif v == 0 and down is not None: down = None; on = not on; screen(on)

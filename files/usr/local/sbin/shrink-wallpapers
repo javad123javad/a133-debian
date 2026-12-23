@@ -1,0 +1,25 @@
+#!/usr/bin/python3 -I
+"""Screen-sized copies of the wallpapers that come with the system.
+Lomiri unpacks the wallpaper several times on its main thread, at every start and every turn; at 4096x4096 that blocks
+the tablet for seconds. The originals stay beside them as NAME.full (dpkg-divert, so updates don't undo it).
+Usage: shrink-wallpapers [--undo] [--root DIR]     (DIR: another system, for example Ubuntu Touch's partition)"""
+import glob, os, subprocess, sys
+from PIL import Image, ImageOps
+SIDE = 1280                                            # the screen is 800x1280, in both positions
+R = sys.argv[sys.argv.index('--root') + 1].rstrip('/') if '--root' in sys.argv else ''
+def divert(f, *a):
+    n = f[len(R):]; subprocess.run(['dpkg-divert', '--root', R or '/', '--quiet', '--local', '--rename', '--divert', n + '.full', *a, n], check=True)
+for f in sorted(glob.glob(R + '/usr/share/backgrounds/*.jpg') + glob.glob(R + '/usr/share/backgrounds/*.png')):
+    if os.path.islink(f): continue
+    full = f + '.full'
+    if '--undo' in sys.argv:
+        if os.path.exists(full): os.unlink(f); divert(f, '--remove')
+        continue
+    if os.path.exists(full): continue
+    im = Image.open(f)
+    if min(im.size) <= SIDE * 1.1 and os.path.getsize(f) < 1000000: continue
+    im = ImageOps.exif_transpose(im).convert('RGB'); k = min(1, SIDE / min(im.size))
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    tmp = f + '.new'; im.save(tmp, 'JPEG', quality=93, subsampling=0)      # programs go by the content, not the name
+    divert(f, '--add'); os.chmod(tmp, 0o644); os.rename(tmp, f)
+    print(os.path.basename(f), im.size, os.path.getsize(full) // 1024, '->', os.path.getsize(f) // 1024, 'KiB')

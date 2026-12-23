@@ -1,0 +1,10 @@
+[Unit]
+Description=Power button: short press switches the screen, holding opens the power menu
+[Service]
+ExecStart=/usr/local/sbin/power-button
+# never leave a dark screen behind
+ExecStopPost=/bin/sh -c 'for b in /sys/class/backlight/*/bl_power; do echo 0 > $b; done; for i in /sys/class/input/input*/inhibited; do echo 0 > $i; done'
+Restart=on-failure
+RestartSec=2
+[Install]
+WantedBy=multi-user.target
