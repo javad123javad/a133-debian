@@ -52,7 +52,7 @@ label debian
 	menu label Debian 13
 	kernel /Image
 	fdt /sun50i-a133-memopad-t4.dtb
-	append root=PARTUUID=a1330001-02 rootwait rw console=tty0 console=ttyS0,115200 earlycon cma=64M clk_ignore_unused panic=10 loglevel=5
+	append root=PARTUUID=a1330001-02 rootwait rw console=tty0 console=ttyS0,115200 earlycon cma=256M clk_ignore_unused panic=10 loglevel=5
 X
 # MBR: the first 16 MiB stay free for a boot loader (plan step 5)
 used=$(du -sm "$R" | cut -f1); root_mb=$((used * 13 / 10 + 300))
