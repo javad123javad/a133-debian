@@ -1,0 +1,30 @@
+[Unit]
+Description=Lomiri (Ubuntu Touch interface) on the tablet's screen
+After=systemd-user-sessions.service systemd-logind.service dev-dri-renderD128.device NetworkManager.service
+Wants=dev-dri-renderD128.device
+Conflicts=getty@tty7.service weston.service
+# After 3 failures within 4 minutes: Weston
+StartLimitIntervalSec=240
+StartLimitBurst=3
+OnFailure=weston.service
+ConditionPathExists=/usr/bin/dm-lomiri-session
+
+[Service]
+User=user
+PAMName=login
+WorkingDirectory=~
+TTYPath=/dev/tty7
+TTYReset=yes
+TTYVHangup=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user XDG_SESSION_DESKTOP=lomiri XDG_CURRENT_DESKTOP=Lomiri DESKTOP_SESSION=lomiri
+ExecStartPre=+/usr/bin/chvt 7
+ExecStart=/usr/bin/dm-lomiri-session
+# The session script always ends with success, also when Lomiri crashed
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

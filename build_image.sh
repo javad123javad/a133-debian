@@ -29,7 +29,10 @@ install -d -m700 -o user -g user /home/user/.ssh
 locale-gen >/dev/null
 systemctl enable ssh systemd-networkd systemd-resolved systemd-timesyncd usb-gadget first-boot serial-getty@ttyS0
 dpkg -i --force-confnew /root/a133-gpu.deb >/dev/null; rm /root/a133-gpu.deb
-systemctl enable weston
+glib-compile-schemas /usr/share/glib-2.0/schemas
+systemctl mask urfkill # flight mode service: crashes on this board, and there is no radio driver yet
+systemctl enable lomiri; systemctl disable weston 2>/dev/null # Weston: only if Lomiri fails
+systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target # not tested on this board
 systemctl mask systemd-networkd-wait-online.service systemd-firstboot.service
 visudo -c -q
 IN

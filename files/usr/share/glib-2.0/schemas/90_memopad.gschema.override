@@ -1,0 +1,3 @@
+# Blur takes the GPU of this tablet about 90 ms per frame
+[com.lomiri.Shell]
+enable-blur=false

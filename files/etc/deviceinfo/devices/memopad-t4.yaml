@@ -1,0 +1,15 @@
+memopad-t4:
+  Names:
+    - memopad-t4
+    - "Arknikko Memopad T4"
+  PrettyName: Arknikko Memopad T4 (Allwinner A133)
+  DeviceType: tablet
+  # 8 = scale 1.0. With other values apps are laid out and touched at the wrong scale (Mir 2.20)
+  GridUnit: 8
+  SupportedOrientations:
+    - Portrait
+    - InvertedPortrait
+    - Landscape
+    - InvertedLandscape
+  PrimaryOrientation: Portrait
+  WebkitDpr: 1
