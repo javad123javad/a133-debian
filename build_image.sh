@@ -19,6 +19,7 @@ make -s -C $K ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$R/u
 rm -f "$R"/usr/lib/modules/*/build
 ./add_gpu_module.sh "$R/usr"
 mkdir -p "$R/usr/lib/firmware/silead"; cp ../adb_dump/firmware/gsl3676-memopad-t4.fw "$R/usr/lib/firmware/silead/"
+mkdir -p "$R/usr/lib/firmware/xr829"; cp ../adb_dump/firmware/{boot,fw,sdd}_xr829.bin "$R/usr/lib/firmware/xr829/"
 mount --bind /proc "$R/proc" 2>/dev/null || mount -t proc proc "$R/proc"
 mount -t tmpfs -o mode=755 tmpfs "$R/dev"; touch "$R/dev/null"; mount --bind /dev/null "$R/dev/null"
 ./make_gpu_deb.sh >/dev/null; cp a133-gpu.deb "$R/root/"
@@ -29,6 +30,7 @@ install -d -m700 -o user -g user /home/user/.ssh
 locale-gen >/dev/null
 systemctl enable ssh systemd-networkd systemd-resolved systemd-timesyncd usb-gadget first-boot serial-getty@ttyS0
 dpkg -i --force-confnew /root/a133-gpu.deb >/dev/null; rm /root/a133-gpu.deb
+update-alternatives --set regulatory.db /lib/firmware/regulatory.db-upstream >/dev/null # our kernel doesn't know Debian's key
 glib-compile-schemas /usr/share/glib-2.0/schemas
 systemctl mask urfkill # flight mode service: crashes on this board, and there is no radio driver yet
 systemctl enable lomiri; systemctl disable weston 2>/dev/null # Weston: only if Lomiri fails
