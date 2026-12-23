@@ -1,0 +1,4 @@
+#!/bin/sh
+# SSH to the rescue system over USB. Its key is that of the build (keys/).
+D="$(dirname "$(realpath "$0")")"; echo "10.55.0.1 $(cut -d' ' -f1,2 "$D/keys/ssh_host_ed25519_key.pub")" > "$D/keys/known_hosts"
+exec ssh -o UserKnownHostsFile="$D/keys/known_hosts" -o StrictHostKeyChecking=yes -o ConnectTimeout=8 -o BatchMode=yes user@10.55.0.1 "$@"

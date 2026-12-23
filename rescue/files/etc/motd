@@ -1,0 +1,8 @@
+
+  A133 RESCUE SYSTEM - runs in memory; what you store here is gone after a restart.
+  From the PC over USB:  ./rescuessh        (user@10.55.0.1)
+  The tablet's own storage is /dev/mmcblk2: p1 /boot, p2 Debian, p3 Ubuntu Touch. It is write-protected here.
+    rescue-mount           look at both systems, read only, below /mnt
+    rescue-mount --write   the same, to repair files
+    sudo e2fsck -fn /dev/mmcblk2p2      check a file system without changing it
+

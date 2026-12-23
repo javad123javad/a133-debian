@@ -3,6 +3,7 @@
 Scripts and settings that build an SD card image with Lomiri and the PowerVR GPU driver.
 Written with the help of an AI (Claude).
 
+- `rescue/build.sh`: a small rescue system that runs in memory, from any card or over USB
 - `make_base.sh`: Debian packages; `make_gpu_deb.sh`: GPU driver package; `build_image.sh`: the image; `write_card.sh`: write it
 - `files/`, `gpu-files/`: settings copied into the system
 

@@ -1,0 +1,2 @@
+# the card is only read, and may be absent
+PARTUUID=a1330001-01 /boot ext4 ro,nofail,noauto,x-systemd.automount,x-systemd.device-timeout=5 0 0

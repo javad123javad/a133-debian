@@ -1,0 +1,7 @@
+#!/bin/sh
+# The boot loader put this whole system in memory. Move it to a tmpfs, where systemd's service sandboxes work, and start it.
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+mount -t devtmpfs dev /dev; mount -t proc proc /proc; mkdir -p /new; mount -t tmpfs -o size=75%,mode=755 rescue /new
+(cd /; tar -cf - --one-file-system --exclude=./new --exclude=./dev --exclude=./proc .) | tar -xpf - -C /new
+mkdir -p /new/dev /new/proc; umount /proc; mount --move /dev /new/dev
+exec switch_root /new /usr/lib/systemd/systemd

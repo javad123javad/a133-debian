@@ -1,0 +1,5 @@
+#!/bin/sh
+# Both systems of the tablet's own storage below /mnt; --write to change them
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+O=ro,noload; [ "$1" = --write ] && O=rw && blockdev --setrw /dev/mmcblk2 /dev/mmcblk2p1 /dev/mmcblk2p2 /dev/mmcblk2p3
+for x in 1:boot 2:debian 3:ubuntu-touch; do m=/mnt/${x#*:}; mkdir -p $m; ! mountpoint -q $m || umount $m; mount -o $O /dev/mmcblk2p${x%:*} $m && echo "$m ($O)"; done

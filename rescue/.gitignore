@@ -1,0 +1,6 @@
+out/
+work/
+keys/
+base.tar
+base.new.tar
+build.log
