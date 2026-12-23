@@ -19,7 +19,8 @@ make -s -C $K ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$R/u
 rm -f "$R"/usr/lib/modules/*/build
 ./add_gpu_module.sh "$R/usr"
 mkdir -p "$R/usr/lib/firmware/silead"; cp ../adb_dump/firmware/gsl3676-memopad-t4.fw "$R/usr/lib/firmware/silead/"
-mkdir -p "$R/usr/lib/firmware/xr829"; cp ../adb_dump/firmware/{boot,fw,sdd}_xr829.bin "$R/usr/lib/firmware/xr829/"
+mkdir -p "$R/usr/lib/firmware/xr829"; cp ../adb_dump/firmware/{boot_xr829,fw_xr829,sdd_xr829,fw_xr829_bt}.bin "$R/usr/lib/firmware/xr829/"
+install -m 755 ../bluetooth/xr829_bt_up "$R/usr/sbin/"
 mount --bind /proc "$R/proc" 2>/dev/null || mount -t proc proc "$R/proc"
 mount -t tmpfs -o mode=755 tmpfs "$R/dev"; touch "$R/dev/null"; mount --bind /dev/null "$R/dev/null"
 ./make_gpu_deb.sh >/dev/null; cp a133-gpu.deb "$R/root/"
@@ -32,6 +33,7 @@ systemctl enable ssh systemd-networkd systemd-resolved systemd-timesyncd usb-gad
 dpkg -i --force-confnew /root/a133-gpu.deb >/dev/null; rm /root/a133-gpu.deb
 update-alternatives --set regulatory.db /lib/firmware/regulatory.db-upstream >/dev/null # our kernel doesn't know Debian's key
 glib-compile-schemas /usr/share/glib-2.0/schemas
+systemctl enable xr829-bluetooth bluetooth
 systemctl enable lomiri; systemctl disable weston 2>/dev/null # Weston: only if Lomiri fails
 systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target # not tested on this board
 systemctl mask systemd-networkd-wait-online.service systemd-firstboot.service

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Load the XR829's Bluetooth firmware and keep it attached as hci0 (xr829-bluetooth.service)
+T=/usr/sbin/xr829_bt_up
+# Wi-Fi loads its firmware into the same chip first; a Bluetooth reset meanwhile makes the boot ROM miss the start
+i=0; while [ ! -e /sys/class/net/wlan0/address ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done
+[ $i = 0 ] || sleep 3
+# Address: the Wi-Fi one plus 2 (the Wi-Fi driver itself may use plus 1)
+M=$(cat /sys/class/net/wlan0/address 2>/dev/null) || M=
+[ -n "$M" ] || { echo "no Wi-Fi address to derive the Bluetooth one from"; exit 1; }
+A=$(printf '%s:%02x' "${M%:*}" $(( (0x${M##*:} + 2) % 256 )))
+exec $T -q -n -F 0 -a "$A"
